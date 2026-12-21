@@ -1,0 +1,378 @@
+{
+  "results": [
+    {
+      "route": "/",
+      "width": 320,
+      "url": "/",
+      "documentWidth": 330,
+      "outside": [
+        {
+          "tag": "BUTTON",
+          "classes": "px-5 py-2 bg-white text-neutral-900 hover:bg-neutral-100 rounded-xl text-xs font-bold transition cursor-pointer disabled:opacity-50",
+          "text": "Subscribe"
+        }
+      ],
+      "error": false
+    },
+    {
+      "route": "/about",
+      "width": 320,
+      "url": "/about",
+      "documentWidth": 314,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/contact",
+      "width": 320,
+      "url": "/contact",
+      "documentWidth": 314,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/products",
+      "width": 320,
+      "url": "/products",
+      "documentWidth": 314,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/products/audit-product",
+      "width": 320,
+      "url": "/products/responsive-audit-1797878385073",
+      "documentWidth": 314,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/auth/login",
+      "width": 320,
+      "url": "/auth/login",
+      "documentWidth": 320,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/auth/register",
+      "width": 320,
+      "url": "/auth/register",
+      "documentWidth": 314,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin",
+      "width": 320,
+      "url": "/admin",
+      "documentWidth": 314,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin/pim",
+      "width": 320,
+      "url": "/admin/pim",
+      "documentWidth": 314,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin/vendor-submissions",
+      "width": 320,
+      "url": "/admin/vendor-submissions",
+      "documentWidth": 320,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin/products",
+      "width": 320,
+      "url": "/admin/products",
+      "documentWidth": 320,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin/orders",
+      "width": 320,
+      "url": "/admin/orders",
+      "documentWidth": 320,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin/cms",
+      "width": 320,
+      "url": "/admin/cms",
+      "documentWidth": 314,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin/users",
+      "width": 320,
+      "url": "/admin/users",
+      "documentWidth": 320,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin/tasks",
+      "width": 320,
+      "url": "/admin/tasks",
+      "documentWidth": 314,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin/settings",
+      "width": 320,
+      "url": "/admin/settings",
+      "documentWidth": 314,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/vendor",
+      "width": 320,
+      "url": "/vendor",
+      "documentWidth": 314,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/vendor/submit",
+      "width": 320,
+      "url": "/vendor/submit",
+      "documentWidth": 320,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/vendor/submissions",
+      "width": 320,
+      "url": "/vendor/submissions",
+      "documentWidth": 320,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/vendor/profile",
+      "width": 320,
+      "url": "/vendor/profile",
+      "documentWidth": 320,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/staff",
+      "width": 320,
+      "url": "/staff",
+      "documentWidth": 320,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/responsive-audit-not-found",
+      "width": 320,
+      "url": "/responsive-audit-not-found",
+      "documentWidth": 320,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/",
+      "width": 768,
+      "url": "/",
+      "documentWidth": 762,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/about",
+      "width": 768,
+      "url": "/about",
+      "documentWidth": 762,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/contact",
+      "width": 768,
+      "url": "/contact",
+      "documentWidth": 762,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/products",
+      "width": 768,
+      "url": "/products",
+      "documentWidth": 762,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/products/audit-product",
+      "width": 768,
+      "url": "/products/responsive-audit-1797878385073",
+      "documentWidth": 762,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/auth/login",
+      "width": 768,
+      "url": "/auth/login",
+      "documentWidth": 768,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/auth/register",
+      "width": 768,
+      "url": "/auth/register",
+      "documentWidth": 762,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin",
+      "width": 768,
+      "url": "/admin",
+      "documentWidth": 762,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin/pim",
+      "width": 768,
+      "url": "/admin/pim",
+      "documentWidth": 762,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin/vendor-submissions",
+      "width": 768,
+      "url": "/admin/vendor-submissions",
+      "documentWidth": 768,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin/products",
+      "width": 768,
+      "url": "/admin/products",
+      "documentWidth": 768,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin/orders",
+      "width": 768,
+      "url": "/admin/orders",
+      "documentWidth": 768,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin/cms",
+      "width": 768,
+      "url": "/admin/cms",
+      "documentWidth": 768,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin/users",
+      "width": 768,
+      "url": "/admin/users",
+      "documentWidth": 768,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin/tasks",
+      "width": 768,
+      "url": "/admin/tasks",
+      "documentWidth": 762,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/admin/settings",
+      "width": 768,
+      "url": "/admin/settings",
+      "documentWidth": 768,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/vendor",
+      "width": 768,
+      "url": "/vendor",
+      "documentWidth": 768,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/vendor/submit",
+      "width": 768,
+      "url": "/vendor/submit",
+      "documentWidth": 768,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/vendor/submissions",
+      "width": 768,
+      "url": "/vendor/submissions",
+      "documentWidth": 768,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/vendor/profile",
+      "width": 768,
+      "url": "/vendor/profile",
+      "documentWidth": 768,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/staff",
+      "width": 768,
+      "url": "/staff",
+      "documentWidth": 768,
+      "outside": [],
+      "error": false
+    },
+    {
+      "route": "/responsive-audit-not-found",
+      "width": 768,
+      "url": "/responsive-audit-not-found",
+      "documentWidth": 768,
+      "outside": [],
+      "error": false
+    }
+  ],
+  "issues": [
+    {
+      "route": "/",
+      "width": 320,
+      "url": "/",
+      "documentWidth": 330,
+      "outside": [
+        {
+          "tag": "BUTTON",
+          "classes": "px-5 py-2 bg-white text-neutral-900 hover:bg-neutral-100 rounded-xl text-xs font-bold transition cursor-pointer disabled:opacity-50",
+          "text": "Subscribe"
+        }
+      ],
+      "error": false
+    }
+  ]
+}

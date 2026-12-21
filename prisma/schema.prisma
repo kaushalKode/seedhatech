@@ -1,0 +1,315 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  admin
+  vendor
+  staff
+}
+
+enum TaskStatus {
+  assigned
+  in_progress
+  completed
+  blocked
+  cancelled
+}
+
+enum TaskPriority {
+  low
+  medium
+  high
+  urgent
+}
+
+enum SubmissionStatus {
+  draft
+  submitted
+  under_review
+  approved
+  rejected
+  needs_changes
+}
+
+enum ProductStatus {
+  active
+  inactive
+}
+
+enum ProductCondition {
+  like_new
+  good
+  fair
+}
+
+enum OrderStatus {
+  pending
+  confirmed
+  ready
+  delivered
+  cancelled
+}
+
+model User {
+  id             String          @id @default(cuid())
+  name           String
+  email          String          @unique
+  passwordHash   String
+  role           UserRole        @default(vendor)
+  businessName   String          @default("")
+  phone          String          @default("")
+  address        String          @default("")
+  isVerified     Boolean         @default(false)
+  vendorProducts VendorProduct[] @relation("VendorProducts")
+  products       Product[]       @relation("VendorListings")
+  approvalLogs   ApprovalLog[]   @relation("ApprovalActor")
+  createdTasks   Task[]          @relation("CreatedTasks")
+  assignedTasks  Task[]          @relation("AssignedTasks")
+  taskReports    TaskReport[]    @relation("TaskReports")
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model Category {
+  id             String            @id @default(cuid())
+  name           String
+  slug           String            @unique
+  image          String            @default("")
+  displayOrder   Int               @default(0)
+  isActive       Boolean           @default(true)
+  brands         BrandCategory[]
+  schemas        CategorySchema?
+  vendorProducts VendorProduct[]
+  products       Product[]
+  featuredIn     HomepageContent[] @relation("FeaturedCategories")
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+}
+
+model Brand {
+  id             String          @id @default(cuid())
+  name           String
+  slug           String          @unique
+  image          String          @default("")
+  isActive       Boolean         @default(true)
+  categories     BrandCategory[]
+  vendorProducts VendorProduct[]
+  products       Product[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+}
+
+model BrandCategory {
+  brandId    String
+  categoryId String
+  brand      Brand    @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([brandId, categoryId])
+  @@index([categoryId])
+}
+
+model CategorySchema {
+  id         String   @id @default(cuid())
+  categoryId String   @unique
+  fields     Json
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model FieldTemplate {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String   @default("")
+  fields      Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model VendorProduct {
+  id              String           @id @default(cuid())
+  vendorId        String
+  categoryId      String
+  brandId         String
+  status          SubmissionStatus @default(draft)
+  expectedPrice   Float
+  dynamicValues   Json
+  images          Json
+  remarks         String           @default("")
+  vendor          User             @relation("VendorProducts", fields: [vendorId], references: [id], onDelete: Cascade)
+  category        Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brand           Brand            @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  approvalHistory ApprovalLog[]
+  product         Product?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([vendorId])
+  @@index([categoryId])
+  @@index([brandId])
+  @@index([status])
+}
+
+model ApprovalLog {
+  id              String           @id @default(cuid())
+  vendorProductId String
+  status          SubmissionStatus
+  updatedBy       String
+  comment         String           @default("")
+  updatedAt       DateTime         @default(now())
+  submission      VendorProduct    @relation(fields: [vendorProductId], references: [id], onDelete: Cascade)
+  actor           User             @relation("ApprovalActor", fields: [updatedBy], references: [id], onDelete: Restrict)
+
+  @@index([vendorProductId])
+  @@index([updatedBy])
+}
+
+model Product {
+  id              String            @id @default(cuid())
+  vendorProductId String            @unique
+  vendorId        String
+  categoryId      String
+  brandId         String
+  name            String
+  slug            String            @unique
+  sellingPrice    Float
+  expectedPrice   Float
+  dynamicValues   Json
+  images          Json
+  status          ProductStatus     @default(active)
+  isFeatured      Boolean           @default(false)
+  inventory       Int               @default(1)
+  warranty        String            @default("")
+  condition       ProductCondition
+  seoTitle        String            @default("")
+  seoDescription  String            @default("")
+  vendorProduct   VendorProduct     @relation(fields: [vendorProductId], references: [id], onDelete: Cascade)
+  vendor          User              @relation("VendorListings", fields: [vendorId], references: [id], onDelete: Cascade)
+  category        Category          @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brand           Brand             @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  featuredIn      HomepageContent[] @relation("FeaturedProducts")
+  orderItems      OrderItem[]
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  @@index([vendorId])
+  @@index([categoryId])
+  @@index([brandId])
+  @@index([status])
+  @@index([condition])
+}
+
+model Order {
+  id           String      @id @default(cuid())
+  buyerName    String
+  buyerEmail   String
+  buyerPhone   String
+  buyerAddress String
+  totalAmount  Float
+  status       OrderStatus @default(pending)
+  items        OrderItem[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String
+  price     Float
+  quantity  Int     @default(1)
+  order     Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model HomepageContent {
+  id                 String     @id @default(cuid())
+  heroSlides         Json
+  featuredCategories Category[] @relation("FeaturedCategories")
+  featuredProducts   Product[]  @relation("FeaturedProducts")
+  services           Json
+  faqs               Json
+  testimonials       Json
+  announcementText   String     @default("")
+  announcementActive Boolean    @default(false)
+  announcementLink   String     @default("")
+  createdAt          DateTime   @default(now())
+  updatedAt          DateTime   @updatedAt
+}
+
+model Settings {
+  id                 String   @id @default(cuid())
+  siteName           String   @default("SeedhaTech")
+  contactEmail       String   @default("hello@seedhatech.in")
+  contactPhone       String   @default("+91 11 4000 2024")
+  whatsappNumber     String   @default("+919810002024")
+  businessAddress    String   @default("Delhi NCR, India")
+  platformFeePercent Float    @default(0)
+  maintenanceMode    Boolean  @default(false)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+}
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    String   @default("new")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model NewsletterSubscriber {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Task {
+  id           String       @id @default(cuid())
+  title        String
+  description  String       @default("")
+  actionType   String       @default("general")
+  status       TaskStatus   @default(assigned)
+  priority     TaskPriority @default(medium)
+  dueDate      DateTime?
+  createdById  String
+  assignedToId String
+  createdBy    User         @relation("CreatedTasks", fields: [createdById], references: [id], onDelete: Restrict)
+  assignedTo   User         @relation("AssignedTasks", fields: [assignedToId], references: [id], onDelete: Restrict)
+  reports      TaskReport[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([assignedToId, status])
+  @@index([createdById])
+  @@index([dueDate])
+}
+
+model TaskReport {
+  id           String     @id @default(cuid())
+  taskId       String
+  userId       String
+  note         String
+  status       TaskStatus
+  minutesSpent Int        @default(0)
+  task         Task       @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  user         User       @relation("TaskReports", fields: [userId], references: [id], onDelete: Restrict)
+  createdAt    DateTime   @default(now())
+
+  @@index([taskId, createdAt])
+  @@index([userId, createdAt])
+}
