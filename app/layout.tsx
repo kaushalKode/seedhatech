@@ -24,7 +24,32 @@ const accent = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "SeedhaTech | Seedhi Deal. Smart Tech.",
   description: "Inspected pre-owned smartphones, gaming consoles and cameras across Delhi NCR and North India.",
-  icons: { icon: "/assets/transparent_logo.png" },
+  icons: {
+    icon: [
+      { url: "/assets/seedhatech-horizontal-lockup.png", type: "image/png" },
+    ],
+    shortcut: "/assets/seedhatech-horizontal-lockup.png",
+    apple: "/assets/seedhatech-horizontal-lockup.png",
+  },
+  openGraph: {
+    title: "SeedhaTech | Seedhi Deal. Smart Tech.",
+    description: "Inspected pre-owned smartphones, gaming consoles and cameras across Delhi NCR and North India.",
+    siteName: "SeedhaTech",
+    images: [
+      {
+        url: "/assets/seedhatech-horizontal-lockup.png",
+        width: 970,
+        height: 250,
+        alt: "SeedhaTech — Seedhi Deal. Smart Tech.",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SeedhaTech | Seedhi Deal. Smart Tech.",
+    description: "Inspected pre-owned smartphones, gaming consoles and cameras across Delhi NCR and North India.",
+    images: ["/assets/seedhatech-horizontal-lockup.png"],
+  },
 };
 
 export default function RootLayout({
