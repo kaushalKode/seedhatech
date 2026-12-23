@@ -18,6 +18,7 @@ export default function AdminSubmissionsClient({ submissions: initialSubmissions
   const [submissions, setSubmissions] = useState(initialSubmissions);
   const [filterStatus, setFilterStatus] = useState<string>('all');
   const [selectedSub, setSelectedSub] = useState<any>(null);
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
   
   // Review form states
   const [reviewStatus, setReviewStatus] = useState<'under_review' | 'needs_changes' | 'rejected' | 'approved'>('under_review');
@@ -192,16 +193,38 @@ export default function AdminSubmissionsClient({ submissions: initialSubmissions
             
             {/* General item info */}
             <div className="flex gap-4 p-4 bg-neutral-50 border border-neutral-100 rounded-2xl">
-              <div className="h-16 w-16 bg-white overflow-hidden border p-1 rounded-xl flex items-center justify-center flex-shrink-0">
+              <button
+                type="button"
+                onClick={() => selectedSub.images?.[0] && setPreviewImage(selectedSub.images[0])}
+                aria-label="View uploaded device photo"
+                className="h-16 w-16 bg-white overflow-hidden border p-1 rounded-xl flex items-center justify-center flex-shrink-0 cursor-zoom-in"
+              >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={selectedSub.images?.[0]} alt="" className="object-contain max-h-full max-w-full" />
-              </div>
+                <img src={selectedSub.images?.[0]} alt="Uploaded device" className="object-contain max-h-full max-w-full" />
+              </button>
               <div className="space-y-1">
                 <span className="text-[10px] text-neutral-400 font-bold uppercase">{selectedSub.brandId?.name}</span>
                 <h4 className="text-sm font-bold text-neutral-900 leading-tight">{selectedSub.brandId?.name} Device listing</h4>
                 <p className="text-xs text-neutral-400 font-semibold">Expected price: <span className="text-neutral-900 font-mono font-bold">₹{selectedSub.expectedPrice}</span></p>
               </div>
             </div>
+
+            {selectedSub.images?.length > 1 && (
+              <div className="flex flex-wrap gap-2">
+                {selectedSub.images.slice(1).map((image: string, index: number) => (
+                  <button
+                    key={`${index}-${image}`}
+                    type="button"
+                    onClick={() => setPreviewImage(image)}
+                    aria-label={`View uploaded device photo ${index + 2}`}
+                    className="h-16 w-16 overflow-hidden rounded-lg border border-neutral-200 bg-white p-1 cursor-zoom-in hover:border-neutral-400"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={image} alt={`Uploaded device ${index + 2}`} className="h-full w-full object-contain" />
+                  </button>
+                ))}
+              </div>
+            )}
 
             {/* Dynamic specs layout */}
             <div className="space-y-3">
@@ -210,7 +233,18 @@ export default function AdminSubmissionsClient({ submissions: initialSubmissions
                 {Object.entries(selectedSub.dynamicValues || {}).map(([key, val]: any) => (
                   <div key={key} className="text-xs">
                     <span className="text-neutral-400 font-medium">{key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1')}</span>
-                    <p className="font-bold text-neutral-800 mt-0.5">{typeof val === 'boolean' ? (val ? 'Yes' : 'No') : String(val)}</p>
+                    {Array.isArray(val) && val.every((item) => typeof item === 'string' && /^(data:image\/|https?:\/\/)/i.test(item)) ? (
+                      <div className="flex flex-wrap gap-2 mt-1.5">
+                        {val.map((image: string, index: number) => (
+                          <button key={`${index}-${image}`} type="button" onClick={() => setPreviewImage(image)} aria-label={`View ${key} image ${index + 1}`} className="h-16 w-16 rounded-lg overflow-hidden border border-neutral-200 bg-neutral-50 cursor-zoom-in">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={image} alt={`${key} ${index + 1}`} className="h-full w-full object-cover" />
+                          </button>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="font-bold text-neutral-800 mt-0.5">{typeof val === 'boolean' ? (val ? 'Yes' : 'No') : Array.isArray(val) ? val.join(', ') : String(val)}</p>
+                    )}
                   </div>
                 ))}
               </div>
@@ -349,6 +383,20 @@ export default function AdminSubmissionsClient({ submissions: initialSubmissions
           </div>
         )}
       </Drawer>
+
+      <Modal
+        isOpen={!!previewImage}
+        onClose={() => setPreviewImage(null)}
+        title="Uploaded image"
+        size="xl"
+      >
+        {previewImage && (
+          <div className="flex min-h-[50vh] items-center justify-center bg-neutral-50 rounded-xl p-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={previewImage} alt="Uploaded vendor submission" className="max-h-[70vh] max-w-full object-contain" />
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

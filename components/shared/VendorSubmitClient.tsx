@@ -2,7 +2,6 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
 import DynamicForm from '@/components/pim/DynamicForm';
 import ImageUpload from '../ui/ImageUpload';
@@ -15,7 +14,6 @@ interface VendorSubmitClientProps {
 
 export default function VendorSubmitClient({ categories }: VendorSubmitClientProps) {
   const { success, error } = useToast();
-  const router = useRouter();
 
   // Selections
   const [selectedCatId, setSelectedCatId] = useState('');
@@ -78,6 +76,9 @@ export default function VendorSubmitClient({ categories }: VendorSubmitClientPro
       error('Please upload at least one image of the device.');
       return;
     }
+    if (submissionStatus === 'submitted' && !window.confirm('Are you sure you want to submit this product for audit?')) {
+      return;
+    }
 
     try {
       setSubmitting(true);
@@ -100,9 +101,16 @@ export default function VendorSubmitClient({ categories }: VendorSubmitClientPro
       const data = await res.json();
 
       if (data.success) {
-        success(submissionStatus === 'submitted' ? 'Product submission uploaded successfully! Redirecting...' : 'Draft saved successfully.');
-        router.push('/vendor/submissions');
-        router.refresh();
+        success(submissionStatus === 'submitted' ? 'Product submitted successfully! You can start another listing.' : 'Draft saved successfully.');
+        if (submissionStatus === 'submitted') {
+          setSelectedCatId('');
+          setSchemaFields([]);
+          setBrands([]);
+          setSelectedBrandId('');
+          setExpectedPrice('');
+          setRemarks('');
+          setImages([]);
+        }
       } else {
         error(data.message || 'Failed to submit product.');
       }
@@ -234,7 +242,7 @@ export default function VendorSubmitClient({ categories }: VendorSubmitClientPro
                 
                 <DynamicForm
                   fields={schemaFields}
-                  onSubmit={handleProductSubmit}
+                  onSubmit={(values) => handleProductSubmit(values, 'submitted')}
                   onSecondarySubmit={handleSaveDraft}
                   defaultValues={{}}
                   submitButtonText="Submit Entry for Audit"

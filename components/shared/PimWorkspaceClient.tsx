@@ -4,6 +4,7 @@
 import React, { useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
 import Modal from '@/components/ui/Modal';
+import ImageUpload from '@/components/ui/ImageUpload';
 import { Plus, Edit2, Trash2, Save, Layers, CheckSquare, Grid, Tag, Compass, Sparkles, X, ChevronRight } from 'lucide-react';
 import { cn } from '@/utils/cn';
 
@@ -51,6 +52,7 @@ export default function PimWorkspaceClient({
   const [schemaFields, setSchemaFields] = useState<any[]>([]);
   const [loadingSchema, setLoadingSchema] = useState(false);
   const [isFieldModalOpen, setIsFieldModalOpen] = useState(false);
+  const [editingFieldName, setEditingFieldName] = useState<string | null>(null);
 
   // Schema field form states
   const [fieldName, setFieldName] = useState('');
@@ -70,6 +72,42 @@ export default function PimWorkspaceClient({
   const [fieldCondOperator, setFieldCondOperator] = useState<'equals' | 'not_equals' | 'contains'>('equals');
   const [templateName, setTemplateName] = useState('');
   const [templateDescription, setTemplateDescription] = useState('');
+
+  const resetFieldForm = () => {
+    setEditingFieldName(null);
+    setFieldName('');
+    setFieldLabel('');
+    setFieldType('text');
+    setFieldPlaceholder('');
+    setFieldRequired(false);
+    setFieldHelpText('');
+    setFieldGroupName('General');
+    setFieldOptionsText('');
+    setFieldDisplayOrder(schemaFields.length + 1);
+    setFieldIsConditional(false);
+    setFieldCondDependsOn('');
+    setFieldCondValue('');
+    setFieldCondOperator('equals');
+  };
+
+  const handleOpenFieldEditor = (field: any) => {
+    const condition = field.conditions?.[0];
+    setEditingFieldName(field.name);
+    setFieldName(field.name || '');
+    setFieldLabel(field.label || '');
+    setFieldType(field.type || 'text');
+    setFieldPlaceholder(field.placeholder || '');
+    setFieldRequired(Boolean(field.required));
+    setFieldHelpText(field.helpText || '');
+    setFieldGroupName(field.groupName || 'General');
+    setFieldOptionsText((field.options || []).join(', '));
+    setFieldDisplayOrder(field.displayOrder || 0);
+    setFieldIsConditional(Boolean(field.isConditional));
+    setFieldCondDependsOn(condition?.dependsOn || '');
+    setFieldCondValue(condition?.value || '');
+    setFieldCondOperator(condition?.operator || 'equals');
+    setIsFieldModalOpen(true);
+  };
 
   // ----------------------------------------------------
   // CATEGORIES CRUD OPERATIONS
@@ -313,28 +351,16 @@ export default function PimWorkspaceClient({
       }];
     }
 
-    // Append and sort
-    const nextFields = [...schemaFields.filter(f => f.name !== newField.name), newField].sort(
+    // Replace the edited field (or add a new one) and keep the field list ordered.
+    const nextFields = [...schemaFields.filter(f => f.name !== editingFieldName && f.name !== newField.name), newField].sort(
       (a, b) => a.displayOrder - b.displayOrder
     );
 
     setSchemaFields(nextFields);
     setIsFieldModalOpen(false);
-    success(`Added field: ${fieldLabel}`);
+    success(`${editingFieldName ? 'Updated' : 'Added'} field: ${fieldLabel}`);
 
-    // Reset field forms
-    setFieldName('');
-    setFieldLabel('');
-    setFieldPlaceholder('');
-    setFieldRequired(false);
-    setFieldHelpText('');
-    setFieldGroupName('General');
-    setFieldOptionsText('');
-    setFieldDisplayOrder(schemaFields.length + 1);
-    setFieldIsConditional(false);
-    setFieldCondDependsOn('');
-    setFieldCondValue('');
-    setFieldCondOperator('equals');
+    resetFieldForm();
   };
 
   const handleRemoveField = (name: string) => {
@@ -610,12 +636,24 @@ export default function PimWorkspaceClient({
                               <p className="text-[9px] text-primary-600 font-bold">Conditional: Depends on '{field.conditions?.[0]?.dependsOn}'</p>
                             )}
                           </div>
-                          <button
-                            onClick={() => handleRemoveField(field.name)}
-                            className="p-1 hover:bg-rose-50 text-neutral-400 hover:text-rose-600 rounded-lg cursor-pointer"
-                          >
-                            <X className="h-4 w-4" />
-                          </button>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenFieldEditor(field)}
+                              aria-label={`Edit ${field.label}`}
+                              className="p-1 hover:bg-neutral-100 text-neutral-400 hover:text-neutral-800 rounded-lg cursor-pointer"
+                            >
+                              <Edit2 className="h-4 w-4" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRemoveField(field.name)}
+                              aria-label={`Remove ${field.label}`}
+                              className="p-1 hover:bg-rose-50 text-neutral-400 hover:text-rose-600 rounded-lg cursor-pointer"
+                            >
+                              <X className="h-4 w-4" />
+                            </button>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -625,7 +663,7 @@ export default function PimWorkspaceClient({
                 {/* Operations footer */}
                 <div className="flex gap-3 justify-end border-t border-neutral-100 pt-4">
                   <button
-                    onClick={() => setIsFieldModalOpen(true)}
+                    onClick={() => { resetFieldForm(); setIsFieldModalOpen(true); }}
                     className="btn-secondary px-4 py-2.5 text-xs font-bold gap-1"
                   >
                     <Plus className="h-4 w-4" /> Add Custom Field
@@ -681,13 +719,11 @@ export default function PimWorkspaceClient({
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] font-bold text-neutral-700">Image Icon URL</label>
-            <input 
-              type="text" 
-              className="input-field" 
-              placeholder="Paste image link URL..."
-              value={catImage}
-              onChange={(e) => setCatImage(e.target.value)}
+            <label className="text-[10px] font-bold text-neutral-700">Category Image</label>
+            <ImageUpload
+              value={catImage ? [catImage] : []}
+              onChange={(images) => setCatImage(images[0] || '')}
+              maxImages={1}
             />
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -753,13 +789,11 @@ export default function PimWorkspaceClient({
             />
           </div>
           <div className="space-y-1">
-            <label className="text-[10px] font-bold text-neutral-700">Logo Image URL</label>
-            <input 
-              type="text" 
-              className="input-field" 
-              placeholder="Paste logo image link..."
-              value={brandImage}
-              onChange={(e) => setBrandImage(e.target.value)}
+            <label className="text-[10px] font-bold text-neutral-700">Brand Logo</label>
+            <ImageUpload
+              value={brandImage ? [brandImage] : []}
+              onChange={(images) => setBrandImage(images[0] || '')}
+              maxImages={1}
             />
           </div>
 
@@ -805,7 +839,7 @@ export default function PimWorkspaceClient({
       <Modal
         isOpen={isFieldModalOpen}
         onClose={() => setIsFieldModalOpen(false)}
-        title="Add Schema field validator"
+        title={editingFieldName ? 'Edit Schema field validator' : 'Add Schema field validator'}
       >
         <form onSubmit={handleAddField} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
@@ -962,7 +996,7 @@ export default function PimWorkspaceClient({
           </div>
 
           <button type="submit" className="w-full btn-accent font-bold py-2.5 text-xs bg-neutral-900 text-white mt-4 cursor-pointer">
-            Add Field to Schema
+            {editingFieldName ? 'Update Field' : 'Add Field to Schema'}
           </button>
         </form>
       </Modal>

@@ -80,18 +80,20 @@ export default function ProductDetailClient({
   };
 
   // Group dynamic values by field schema groupName
-  const groupedSpecs: Record<string, { label: string; value: any }[]> = {};
+  const groupedSpecs: Record<string, { label: string; value: any; type?: string }[]> = {};
 
   schemaFields.forEach((field) => {
     const rawVal = product.dynamicValues?.[field.name];
-    if (rawVal !== undefined && rawVal !== null && rawVal !== '') {
+    if (rawVal !== undefined && rawVal !== null && rawVal !== '' && (!Array.isArray(rawVal) || rawVal.length > 0)) {
       const gName = field.groupName || 'Specifications';
       if (!groupedSpecs[gName]) {
         groupedSpecs[gName] = [];
       }
       
       let displayValue = rawVal;
-      if (typeof rawVal === 'boolean') {
+      if (field.type === 'image') {
+        displayValue = Array.isArray(rawVal) ? rawVal : [rawVal];
+      } else if (typeof rawVal === 'boolean') {
         displayValue = rawVal ? 'Yes' : 'No';
       } else if (Array.isArray(rawVal)) {
         displayValue = rawVal.join(', ');
@@ -99,7 +101,8 @@ export default function ProductDetailClient({
 
       groupedSpecs[gName].push({
         label: field.label,
-        value: displayValue
+        value: displayValue,
+        type: field.type
       });
     }
   });
@@ -262,9 +265,26 @@ export default function ProductDetailClient({
               </h4>
               <div className="divide-y divide-neutral-50">
                 {specs.map((spec, i) => (
-                  <div key={i} className="flex justify-between py-2 text-xs">
+                  <div key={i} className="flex justify-between gap-4 py-2 text-xs">
                     <span className="text-neutral-400 font-medium">{spec.label}</span>
-                    <span className="text-neutral-800 font-semibold text-right">{spec.value}</span>
+                    {spec.type === 'image' ? (
+                      <div className="flex flex-wrap justify-end gap-2">
+                        {(spec.value as string[]).map((image, imageIndex) => (
+                          <a
+                            key={`${imageIndex}-${image}`}
+                            href={image}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="h-16 w-16 overflow-hidden rounded-lg border border-neutral-200 bg-neutral-50"
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={image} alt={`${spec.label} ${imageIndex + 1}`} className="h-full w-full object-cover" />
+                          </a>
+                        ))}
+                      </div>
+                    ) : (
+                      <span className="text-neutral-800 font-semibold text-right">{spec.value}</span>
+                    )}
                   </div>
                 ))}
               </div>

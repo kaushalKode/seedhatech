@@ -223,7 +223,18 @@ export default function VendorSubmissionsClient({
                     {Object.entries(selectedSub.dynamicValues || {}).map(([key, val]: any) => (
                       <div key={key}>
                         <span className="text-neutral-400 font-medium">{key.charAt(0).toUpperCase() + key.slice(1).replace(/([A-Z])/g, ' $1')}</span>
-                        <p className="font-bold text-neutral-800 mt-0.5">{typeof val === 'boolean' ? (val ? 'Yes' : 'No') : String(val)}</p>
+                        {Array.isArray(val) && val.every((item) => typeof item === 'string' && /^(data:image\/|https?:\/\/)/i.test(item)) ? (
+                          <div className="flex flex-wrap gap-2 mt-1.5">
+                            {val.map((image: string, index: number) => (
+                              <a key={`${index}-${image}`} href={image} target="_blank" rel="noreferrer" className="h-16 w-16 rounded-lg overflow-hidden border border-neutral-200 bg-neutral-50">
+                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                <img src={image} alt={`${key} ${index + 1}`} className="h-full w-full object-cover" />
+                              </a>
+                            ))}
+                          </div>
+                        ) : (
+                          <p className="font-bold text-neutral-800 mt-0.5">{typeof val === 'boolean' ? (val ? 'Yes' : 'No') : Array.isArray(val) ? val.join(', ') : String(val)}</p>
+                        )}
                       </div>
                     ))}
                   </div>
