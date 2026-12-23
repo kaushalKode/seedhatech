@@ -240,7 +240,7 @@ export default function VendorSubmitClient({ categories }: VendorSubmitClientPro
                   3. Category Technical Specifications
                 </h3>
                 
-                {/* <DynamicForm
+                <DynamicForm
                   fields={schemaFields}
                   onSubmit={(values) => handleProductSubmit(values, 'submitted')}
                   onSecondarySubmit={handleSaveDraft}
@@ -248,7 +248,7 @@ export default function VendorSubmitClient({ categories }: VendorSubmitClientPro
                   submitButtonText="Confirm Order"
                   secondarySubmitButtonText="Save as Draft"
                   isLoading={submitting}
-                /> */}
+                />
               </div>
             </div>
           )}
