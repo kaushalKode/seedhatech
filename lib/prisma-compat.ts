@@ -207,14 +207,21 @@ const userWhere = (filter: AnyRecord = {}) => ({
   ...(filter.role ? { role: filter.role } : {}),
 });
 
+const idWhere = (filter: AnyRecord = {}) => {
+  const value = filter._id || filter.id;
+  if (value?.$in) return { id: { in: value.$in.map((item: any) => id(item)) } };
+  if (value?.$ne) return { id: { not: id(value.$ne) } };
+  return value ? { id: id(value) } : {};
+};
+
 const categoryWhere = (filter: AnyRecord = {}) => ({
-  ...(filter._id?.$in ? { id: { in: filter._id.$in.map((value: any) => id(value)) } } : filter._id || filter.id ? { id: id(filter._id || filter.id) } : {}),
+  ...idWhere(filter),
   ...(filter.slug ? { slug: filter.slug } : {}),
   ...(filter.isActive !== undefined ? { isActive: filter.isActive } : {}),
 });
 
 const brandWhere = (filter: AnyRecord = {}) => ({
-  ...(filter._id || filter.id ? { id: id(filter._id || filter.id) } : {}),
+  ...idWhere(filter),
   ...(filter.slug ? { slug: filter.slug } : {}),
   ...(filter.isActive !== undefined ? { isActive: filter.isActive } : {}),
   ...(filter.categories ? { categories: { some: { categoryId: id(filter.categories) } } } : {}),
@@ -294,7 +301,7 @@ export const Category = {
   findOne(filter: AnyRecord = {}) { return queryOne(async () => mapCategory(await prismaAny.category.findFirst({ where: categoryWhere(filter) }))); },
   findById(value: any) { return queryOne(async () => mapCategory(await prismaAny.category.findUnique({ where: { id: id(value) } }))); },
   create(data: AnyRecord) { return prismaAny.category.create({ data: { name: data.name, slug: data.slug, image: data.image || '', displayOrder: data.displayOrder !== undefined ? Number(data.displayOrder) : 0, isActive: data.isActive !== undefined ? Boolean(data.isActive) : true } }).then(mapCategory); },
-  findByIdAndUpdate(value: any, data: AnyRecord, _options?: AnyRecord) { return prismaAny.category.update({ where: { id: id(value) }, data }).then(mapCategory).catch(() => null); },
+  findByIdAndUpdate(value: any, data: AnyRecord, _options?: AnyRecord) { return prismaAny.category.update({ where: { id: id(value) }, data }).then(mapCategory).catch((error: any) => { if (error?.code === 'P2025') return null; throw error; }); },
   findByIdAndDelete(value: any) { return prismaAny.category.delete({ where: { id: id(value) } }).then(mapCategory).catch(() => null); },
   deleteMany(filter: AnyRecord = {}) { return prismaAny.category.deleteMany({ where: categoryWhere(filter) }); },
 };
@@ -304,7 +311,7 @@ export const Brand = {
   findOne(filter: AnyRecord = {}) { return queryOne(async () => mapBrand(await prismaAny.brand.findFirst({ where: brandWhere(filter), include: brandRelationInclude }))); },
   findById(value: any) { return queryOne(async () => mapBrand(await prismaAny.brand.findUnique({ where: { id: id(value) }, include: brandRelationInclude }))); },
   create(data: AnyRecord) { return prismaAny.brand.create({ data: { name: data.name, slug: data.slug, image: data.image || '', isActive: data.isActive !== undefined ? Boolean(data.isActive) : true, categories: { create: (data.categories || []).map((categoryId: any) => ({ category: { connect: { id: id(categoryId) } } })) } }, include: brandRelationInclude }).then(mapBrand); },
-  findByIdAndUpdate(value: any, data: AnyRecord, _options?: AnyRecord) { return prismaAny.$transaction(async (tx: any) => { if (data.categories) await tx.brandCategory.deleteMany({ where: { brandId: id(value) } }); return tx.brand.update({ where: { id: id(value) }, data: { name: data.name, slug: data.slug, image: data.image || '', isActive: data.isActive !== undefined ? Boolean(data.isActive) : true, ...(data.categories ? { categories: { create: data.categories.map((categoryId: any) => ({ category: { connect: { id: id(categoryId) } } })) } } : {}) }, include: brandRelationInclude }); }).then(mapBrand).catch(() => null); },
+  findByIdAndUpdate(value: any, data: AnyRecord, _options?: AnyRecord) { return prismaAny.$transaction(async (tx: any) => { if (data.categories) await tx.brandCategory.deleteMany({ where: { brandId: id(value) } }); return tx.brand.update({ where: { id: id(value) }, data: { name: data.name, slug: data.slug, image: data.image || '', isActive: data.isActive !== undefined ? Boolean(data.isActive) : true, ...(data.categories ? { categories: { create: data.categories.map((categoryId: any) => ({ category: { connect: { id: id(categoryId) } } })) } } : {}) }, include: brandRelationInclude }); }).then(mapBrand).catch((error: any) => { if (error?.code === 'P2025') return null; throw error; }); },
   findByIdAndDelete(value: any) { return prismaAny.brand.delete({ where: { id: id(value) } }).then(mapBrand).catch(() => null); },
   deleteMany(filter: AnyRecord = {}) { return prismaAny.brand.deleteMany({ where: brandWhere(filter) }); },
 };
