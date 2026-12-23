@@ -724,6 +724,7 @@ export default function PimWorkspaceClient({
               value={catImage ? [catImage] : []}
               onChange={(images) => setCatImage(images[0] || '')}
               maxImages={1}
+              maxDimension={512}
             />
           </div>
           <div className="grid grid-cols-2 gap-4">
@@ -794,6 +795,7 @@ export default function PimWorkspaceClient({
               value={brandImage ? [brandImage] : []}
               onChange={(images) => setBrandImage(images[0] || '')}
               maxImages={1}
+              maxDimension={512}
             />
           </div>
 

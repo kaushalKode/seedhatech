@@ -8,9 +8,10 @@ interface ImageUploadProps {
   value: string[];
   onChange: (urls: string[]) => void;
   maxImages?: number;
+  maxDimension?: number;
 }
 
-export default function ImageUpload({ value = [], onChange, maxImages = 5 }: ImageUploadProps) {
+export default function ImageUpload({ value = [], onChange, maxImages = 5, maxDimension }: ImageUploadProps) {
   const inputId = useId();
   const [urlInput, setUrlInput] = useState('');
   const [isUrlMode, setIsUrlMode] = useState(false);
@@ -34,7 +35,27 @@ export default function ImageUpload({ value = [], onChange, maxImages = 5 }: Ima
       const reader = new FileReader();
       reader.onloadend = () => {
         if (typeof reader.result === 'string') {
-          addImage(reader.result);
+          if (!maxDimension) {
+            addImage(reader.result);
+            return;
+          }
+
+          const image = new Image();
+          image.onload = () => {
+            const scale = Math.min(1, maxDimension / Math.max(image.width, image.height));
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(image.width * scale));
+            canvas.height = Math.max(1, Math.round(image.height * scale));
+            const context = canvas.getContext('2d');
+            if (!context) {
+              addImage(reader.result as string);
+              return;
+            }
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            addImage(canvas.toDataURL('image/webp', 0.82));
+          };
+          image.onerror = () => addImage(reader.result as string);
+          image.src = reader.result;
         }
       };
       reader.readAsDataURL(file);
