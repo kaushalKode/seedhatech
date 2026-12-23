@@ -47,16 +47,14 @@ export function generateZodSchema(fields: ISchemaField[]) {
 
     if (field.type === 'number') {
       fieldSchema = z.preprocess(
-        (val) => (val === '' || val === undefined ? undefined : Number(val)),
-        z.number({ message: `${field.label} must be a number` })
+        (val) => (val === '' || val === undefined || val === null ? undefined : Number(val)),
+        z.number({ message: `${field.label} must be a number` }).optional()
       );
       
       if (field.required) {
         fieldSchema = fieldSchema.refine((val: any) => val !== undefined && !isNaN(val as number), {
           message: `${field.label} is required`
         });
-      } else {
-        fieldSchema = fieldSchema.optional();
       }
     } else if (field.type === 'checkbox' || field.type === 'switch') {
       fieldSchema = z.boolean().default(false);

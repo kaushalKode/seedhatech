@@ -226,6 +226,18 @@ export default function AdminSubmissionsClient({ submissions: initialSubmissions
               </div>
             )}
 
+            <div className="space-y-2 rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-800">Preferred Assessment Visit</h4>
+              <p className="text-xs text-neutral-700">
+                <span className="text-neutral-400">Location: </span>
+                {selectedSub.visitLocation?.startsWith('http') ? (
+                  <a href={selectedSub.visitLocation} target="_blank" rel="noreferrer" className="font-semibold text-primary-700 underline">Open map location</a>
+                ) : selectedSub.visitLocation || 'Not provided'}
+              </p>
+              <p className="text-xs text-neutral-700"><span className="text-neutral-400">Preferred date: </span>{selectedSub.preferredVisitDate || 'Not provided'}</p>
+              <p className="text-xs text-neutral-700"><span className="text-neutral-400">Preferred time: </span>{selectedSub.preferredVisitTime || 'Not provided'}</p>
+            </div>
+
             {/* Dynamic specs layout */}
             <div className="space-y-3">
               <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-800">Dynamic Specifications</h4>

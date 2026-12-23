@@ -25,6 +25,9 @@ export default function VendorSubmitClient({ categories }: VendorSubmitClientPro
   const [expectedPrice, setExpectedPrice] = useState('');
   const [remarks, setRemarks] = useState('');
   const [images, setImages] = useState<string[]>([]);
+  const [visitLocation, setVisitLocation] = useState('');
+  const [preferredVisitDate, setPreferredVisitDate] = useState('');
+  const [preferredVisitTime, setPreferredVisitTime] = useState('');
   
   // Loading flags
   const [loadingSchema, setLoadingSchema] = useState(false);
@@ -63,7 +66,7 @@ export default function VendorSubmitClient({ categories }: VendorSubmitClientPro
     loadCategoryConfig();
   }, [selectedCatId]);
 
-  const handleProductSubmit = async (dynamicFormValues: any, submissionStatus: 'draft' | 'submitted' = 'submitted') => {
+  const handleProductSubmit = async (dynamicFormValues: any) => {
     if (!selectedBrandId) {
       error('Please select a brand.');
       return;
@@ -72,11 +75,15 @@ export default function VendorSubmitClient({ categories }: VendorSubmitClientPro
       error('Please enter a valid expected price.');
       return;
     }
-    if (submissionStatus === 'submitted' && images.length === 0) {
+    if (images.length === 0) {
       error('Please upload at least one image of the device.');
       return;
     }
-    if (submissionStatus === 'submitted' && !window.confirm('Are you sure you want to submit this product for audit?')) {
+    if (!visitLocation.trim() || !preferredVisitDate || !preferredVisitTime) {
+      error('Please provide a visit location and your preferred date and time.');
+      return;
+    }
+    if (!window.confirm('Are you sure you want to submit this product for audit?')) {
       return;
     }
 
@@ -89,8 +96,11 @@ export default function VendorSubmitClient({ categories }: VendorSubmitClientPro
         expectedPrice: Number(expectedPrice),
         remarks,
         images,
+        visitLocation: visitLocation.trim(),
+        preferredVisitDate,
+        preferredVisitTime,
         dynamicValues: dynamicFormValues,
-        status: submissionStatus
+        status: 'submitted'
       };
 
       const res = await fetch('/api/vendor/submissions', {
@@ -101,16 +111,17 @@ export default function VendorSubmitClient({ categories }: VendorSubmitClientPro
       const data = await res.json();
 
       if (data.success) {
-        success(submissionStatus === 'submitted' ? 'Product submitted successfully! You can start another listing.' : 'Draft saved successfully.');
-        if (submissionStatus === 'submitted') {
-          setSelectedCatId('');
-          setSchemaFields([]);
-          setBrands([]);
-          setSelectedBrandId('');
-          setExpectedPrice('');
-          setRemarks('');
-          setImages([]);
-        }
+        success('Product submitted successfully! You can start another listing.');
+        setSelectedCatId('');
+        setSchemaFields([]);
+        setBrands([]);
+        setSelectedBrandId('');
+        setExpectedPrice('');
+        setRemarks('');
+        setImages([]);
+        setVisitLocation('');
+        setPreferredVisitDate('');
+        setPreferredVisitTime('');
       } else {
         error(data.message || 'Failed to submit product.');
       }
@@ -120,8 +131,6 @@ export default function VendorSubmitClient({ categories }: VendorSubmitClientPro
       setSubmitting(false);
     }
   };
-
-  const handleSaveDraft = (dynamicFormValues: any) => handleProductSubmit(dynamicFormValues, 'draft');
 
   return (
     <div className="space-y-8">
@@ -234,19 +243,57 @@ export default function VendorSubmitClient({ categories }: VendorSubmitClientPro
                 </div>
               </div>
 
+              <div className="bg-white p-6 rounded-2xl border border-neutral-100 shadow-card space-y-4">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-850 border-l-2 border-neutral-900 pl-2">
+                  3. Preferred Assessment Visit
+                </h3>
+                <div className="space-y-1.5">
+                  <label className="text-[10px] font-bold text-neutral-700">Map location or address</label>
+                  <input
+                    type="text"
+                    placeholder="Paste a Google Maps link or enter the device location"
+                    value={visitLocation}
+                    onChange={(event) => setVisitLocation(event.target.value)}
+                    className="input-field"
+                    required
+                  />
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-bold text-neutral-700">Preferred date</label>
+                    <input
+                      type="date"
+                      value={preferredVisitDate}
+                      onChange={(event) => setPreferredVisitDate(event.target.value)}
+                      min={new Date().toISOString().slice(0, 10)}
+                      className="input-field"
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[10px] font-bold text-neutral-700">Preferred time</label>
+                    <input
+                      type="time"
+                      value={preferredVisitTime}
+                      onChange={(event) => setPreferredVisitTime(event.target.value)}
+                      className="input-field"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
               {/* Dynamic specifications form */}
               <div className="space-y-3">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-neutral-850 border-l-2 border-neutral-900 pl-2">
-                  3. Category Technical Specifications
+                  4. Category Technical Specifications
                 </h3>
                 
                 <DynamicForm
                   fields={schemaFields}
-                  onSubmit={(values) => handleProductSubmit(values, 'submitted')}
-                  onSecondarySubmit={handleSaveDraft}
+                  onSubmit={handleProductSubmit}
                   defaultValues={{}}
-                  submitButtonText="Confirm Order"
-                  secondarySubmitButtonText="Save as Draft"
+                  submitButtonText="Submit Entry for Audit"
                   isLoading={submitting}
                 />
               </div>

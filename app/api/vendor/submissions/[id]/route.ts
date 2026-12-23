@@ -57,7 +57,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     }
 
     const body = await request.json();
-    const { categoryId, brandId, expectedPrice, dynamicValues, images, remarks, status } = body;
+    const { categoryId, brandId, expectedPrice, dynamicValues, images, remarks, status, visitLocation, preferredVisitDate, preferredVisitTime } = body;
 
     const effectiveCategoryId = categoryId || submission.categoryId?._id || submission.categoryId;
     if (brandId) {
@@ -75,6 +75,15 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     }
 
     const nextStatus = status === 'submitted' ? 'submitted' : submission.status;
+    if (nextStatus === 'submitted' && !String(visitLocation ?? submission.visitLocation ?? '').trim()) {
+      return NextResponse.json({ success: false, message: 'Visit location is required.' }, { status: 400 });
+    }
+    if (nextStatus === 'submitted' && !(preferredVisitDate ?? submission.preferredVisitDate) ) {
+      return NextResponse.json({ success: false, message: 'Preferred visit date is required.' }, { status: 400 });
+    }
+    if (nextStatus === 'submitted' && !(preferredVisitTime ?? submission.preferredVisitTime)) {
+      return NextResponse.json({ success: false, message: 'Preferred visit time is required.' }, { status: 400 });
+    }
     const updateData: Record<string, unknown> = {
       ...(categoryId ? { categoryId } : {}),
       ...(brandId ? { brandId } : {}),
@@ -82,6 +91,9 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
       ...(dynamicValues ? { dynamicValues } : {}),
       ...(images ? { images } : {}),
       ...(remarks !== undefined ? { remarks } : {}),
+      ...(visitLocation !== undefined ? { visitLocation: String(visitLocation).trim() } : {}),
+      ...(preferredVisitDate !== undefined ? { preferredVisitDate } : {}),
+      ...(preferredVisitTime !== undefined ? { preferredVisitTime } : {}),
       status: nextStatus
     };
     const updated = await updateVendorProduct(

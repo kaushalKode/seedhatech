@@ -89,6 +89,7 @@ type VendorProduct = Doc & {
   brandId: Id | BrandRef | null;
   status: SubmissionStatus; expectedPrice: number;
   dynamicValues: Record<string, JsonValue>; images: string[];
+  visitLocation: string | null; preferredVisitDate: string; preferredVisitTime: string;
   remarks: string; approvalHistory: ApprovalLog[];
 };
 type Product = Doc & {
@@ -236,9 +237,9 @@ All require the vendor role. Submission GET/PUT queries are scoped to the curren
 | `PUT /api/vendor/profile` | Optional `name`, `businessName`, `phone`, `address` strings | `{success:true,user:UserSummary,message}` | 404 profile missing |
 | `GET /api/vendor/product-config` | Required query `categoryId` | `{success:true,schema:CategorySchema\|EmptyCategorySchema,brands:Brand[]}` | 400 missing category ID |
 | `GET /api/vendor/submissions` | None | `{success:true,submissions:VendorProduct[]}` | Common failures only |
-| `POST /api/vendor/submissions` | Submission payload below | 201 `{success:true,submission:VendorProduct,message}` | 400 missing category, brand, or expected-price property |
+| `POST /api/vendor/submissions` | Submission payload below | 201 `{success:true,submission:VendorProduct,message}` | 400 missing category, brand, expected price, or visit details |
 | `GET /api/vendor/submissions/{id}` | Required path submission ID | `{success:true,submission:VendorProduct}` | 404 missing/not owned |
-| `PUT /api/vendor/submissions/{id}` | Required path ID; optional submission fields below | `{success:true,submission:VendorProduct,message}` | 404 missing/not owned; 400 current status not draft/needs_changes |
+| `PUT /api/vendor/submissions/{id}` | Required path ID; editable submission fields below | `{success:true,submission:VendorProduct,message}` | 404 missing/not owned; 400 current status not draft/needs_changes or missing visit details on resubmission |
 
 Profile PUT changes name/business name/phone only when truthy. Address changes when provided, including an empty string. It does not change email, password, role, or verification. The session token is not reissued.
 
@@ -256,13 +257,15 @@ Submission payload:
   dynamicValues?: Record<string, JsonValue>;
   images?: string[];               // external URLs or data URLs
   remarks?: string;
-  status?: 'draft' | 'submitted';
+  visitLocation: string;           // required on POST; editable on PUT
+  preferredVisitDate: string;      // required on POST; YYYY-MM-DD
+  preferredVisitTime: string;      // required on POST; HH:mm
 }
 ```
 
-POST defaults `dynamicValues={}`, `images=[]`, `remarks=""`. Status is `submitted` only for that exact input, otherwise `draft`. It appends an initial history entry attributed to the vendor.
+POST defaults `dynamicValues={}`, `images=[]`, `remarks=""` and always creates a `submitted` listing. Visit location, preferred date, and preferred time are required. It appends an initial history entry attributed to the vendor.
 
-PUT permits only current `draft`/`needs_changes` submissions. Truthy category/brand values replace references; provided expectedPrice is converted to a number; truthy dynamicValues/images replace the entire fields; provided remarks may clear remarks. Only `status:"submitted"` changes status; other values retain the current status. A status change adds a history entry. All fields are optional for PUT.
+PUT permits only current `draft`/`needs_changes` submissions. Truthy category/brand values replace references; provided expectedPrice is converted to a number; truthy dynamicValues/images replace the entire fields; provided remarks may clear remarks. Only `status:"submitted"` changes status; other values retain the current status. A status change adds a history entry. Visit location/date/time are required when resubmitting and may be edited on PUT.
 
 Neither operation validates dynamicValues against CategorySchema, requires an image, checks positive price, checks category/brand existence or mapping, or requires a verified vendor. New-submission UI checks are stricter. The edit UI currently uses admin-only configuration routes instead of the vendor configuration endpoint, so its data loading fails for vendor sessions.
 

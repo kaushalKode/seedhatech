@@ -279,6 +279,9 @@ async function createSubmission(data: AnyRecord) {
       vendorId: id(data.vendorId), categoryId: id(data.categoryId), brandId: id(data.brandId),
       status: data.status || 'draft', expectedPrice: Number(data.expectedPrice),
       dynamicValues: data.dynamicValues || {}, images: data.images || [], remarks: data.remarks || '',
+      visitLocation: data.visitLocation || '',
+      preferredVisitDate: data.preferredVisitDate || '',
+      preferredVisitTime: data.preferredVisitTime || '',
       approvalHistory: data.approvalHistory ? { create: data.approvalHistory.map((entry: any) => ({
         status: entry.status, updatedBy: id(entry.updatedBy), updatedAt: entry.updatedAt || new Date(), comment: entry.comment || '',
       })) } : undefined,

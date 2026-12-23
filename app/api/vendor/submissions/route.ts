@@ -37,10 +37,13 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { categoryId, brandId, expectedPrice, dynamicValues, images, remarks, status } = body;
+    const { categoryId, brandId, expectedPrice, dynamicValues, images, remarks, visitLocation, preferredVisitDate, preferredVisitTime } = body;
 
     if (!categoryId || !brandId || expectedPrice === undefined) {
       return NextResponse.json({ success: false, message: 'Category, Brand and Expected Price are required.' }, { status: 400 });
+    }
+    if (!String(visitLocation || '').trim() || !preferredVisitDate || !preferredVisitTime) {
+      return NextResponse.json({ success: false, message: 'Visit location, preferred date and preferred time are required.' }, { status: 400 });
     }
 
     const numericPrice = Number(expectedPrice);
@@ -65,7 +68,7 @@ export async function POST(request: Request) {
       }
     }
 
-    const submissionStatus = status === 'submitted' ? 'submitted' : 'draft';
+    const submissionStatus = 'submitted';
 
     const submission = await VendorProduct.create({
       vendorId,
@@ -76,6 +79,9 @@ export async function POST(request: Request) {
       dynamicValues: dynamicValues || {},
       images: images || [],
       remarks: remarks || '',
+      visitLocation: String(visitLocation).trim(),
+      preferredVisitDate,
+      preferredVisitTime,
       approvalHistory: [
         {
           status: submissionStatus,

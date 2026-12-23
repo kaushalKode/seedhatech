@@ -34,6 +34,9 @@ export default function VendorSubmissionsClient({
   const [expectedPrice, setExpectedPrice] = useState('');
   const [remarks, setRemarks] = useState('');
   const [images, setImages] = useState<string[]>([]);
+  const [visitLocation, setVisitLocation] = useState('');
+  const [preferredVisitDate, setPreferredVisitDate] = useState('');
+  const [preferredVisitTime, setPreferredVisitTime] = useState('');
 
   const handleOpenEdit = async (sub: any) => {
     try {
@@ -45,6 +48,9 @@ export default function VendorSubmissionsClient({
       setExpectedPrice(String(sub.expectedPrice));
       setRemarks(sub.remarks || '');
       setImages(sub.images || []);
+      setVisitLocation(sub.visitLocation || '');
+      setPreferredVisitDate(sub.preferredVisitDate || '');
+      setPreferredVisitTime(sub.preferredVisitTime || '');
 
       // Fetch dynamic configurations
       const schemaRes = await fetch(`/api/vendor/product-config?categoryId=${sub.categoryId?._id || sub.categoryId}`);
@@ -65,6 +71,12 @@ export default function VendorSubmissionsClient({
   };
 
   const handleProductUpdate = async (dynamicFormValues: any) => {
+    if (!visitLocation.trim() || !preferredVisitDate || !preferredVisitTime) {
+      error('Please provide a visit location and your preferred date and time.');
+      return;
+    }
+    if (!window.confirm('Are you sure you want to submit these updates for audit?')) return;
+
     try {
       setSubmitting(true);
       const payload = {
@@ -72,6 +84,9 @@ export default function VendorSubmissionsClient({
         expectedPrice: Number(expectedPrice),
         remarks,
         images,
+        visitLocation: visitLocation.trim(),
+        preferredVisitDate,
+        preferredVisitTime,
         dynamicValues: dynamicFormValues,
         status: 'submitted' // re-submit
       };
@@ -217,6 +232,14 @@ export default function VendorSubmissionsClient({
                 </div>
 
                 {/* Specs */}
+                <div className="space-y-2 rounded-xl border border-neutral-100 bg-neutral-50 p-4">
+                  <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-800">Preferred Assessment Visit</h4>
+                  <p><span className="text-neutral-400">Location: </span>{selectedSub.visitLocation || 'Not provided'}</p>
+                  <p><span className="text-neutral-400">Preferred date: </span>{selectedSub.preferredVisitDate || 'Not provided'}</p>
+                  <p><span className="text-neutral-400">Preferred time: </span>{selectedSub.preferredVisitTime || 'Not provided'}</p>
+                </div>
+
+                {/* Specs */}
                 <div className="space-y-2">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-800">Dynamic Specifications Submitted</h4>
                   <div className="grid grid-cols-2 gap-4 border border-neutral-100 rounded-xl p-4 bg-white">
@@ -302,6 +325,24 @@ export default function VendorSubmissionsClient({
                           value={remarks}
                           onChange={(e) => setRemarks(e.target.value)}
                         />
+                      </div>
+                    </div>
+
+                    <div className="space-y-3 rounded-xl border border-neutral-100 p-4">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-800">Preferred Assessment Visit</h4>
+                      <label className="block space-y-1.5">
+                        <span className="text-[10px] font-bold text-neutral-700">Map location or address</span>
+                        <input type="text" value={visitLocation} onChange={(event) => setVisitLocation(event.target.value)} className="input-field" placeholder="Paste a Google Maps link or enter the device location" required />
+                      </label>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label className="space-y-1.5">
+                          <span className="text-[10px] font-bold text-neutral-700">Preferred date</span>
+                          <input type="date" value={preferredVisitDate} onChange={(event) => setPreferredVisitDate(event.target.value)} className="input-field" required />
+                        </label>
+                        <label className="space-y-1.5">
+                          <span className="text-[10px] font-bold text-neutral-700">Preferred time</span>
+                          <input type="time" value={preferredVisitTime} onChange={(event) => setPreferredVisitTime(event.target.value)} className="input-field" required />
+                        </label>
                       </div>
                     </div>
 

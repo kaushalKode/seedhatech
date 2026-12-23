@@ -134,22 +134,25 @@ model FieldTemplate {
 }
 
 model VendorProduct {
-  id              String           @id @default(cuid())
-  vendorId        String
-  categoryId      String
-  brandId         String
-  status          SubmissionStatus @default(draft)
-  expectedPrice   Float
-  dynamicValues   Json
-  images          Json
-  remarks         String           @default("")
-  vendor          User             @relation("VendorProducts", fields: [vendorId], references: [id], onDelete: Cascade)
-  category        Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
-  brand           Brand            @relation(fields: [brandId], references: [id], onDelete: Restrict)
-  approvalHistory ApprovalLog[]
-  product         Product?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  id                 String           @id @default(cuid())
+  vendorId           String
+  categoryId         String
+  brandId            String
+  status             SubmissionStatus @default(draft)
+  expectedPrice      Float
+  dynamicValues      Json
+  images             Json
+  remarks            String           @default("")
+  visitLocation      String?          @db.Text
+  preferredVisitDate String           @default("")
+  preferredVisitTime String           @default("")
+  vendor             User             @relation("VendorProducts", fields: [vendorId], references: [id], onDelete: Cascade)
+  category           Category         @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  brand              Brand            @relation(fields: [brandId], references: [id], onDelete: Restrict)
+  approvalHistory    ApprovalLog[]
+  product            Product?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
 
   @@index([vendorId])
   @@index([categoryId])
