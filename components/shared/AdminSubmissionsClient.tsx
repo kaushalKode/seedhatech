@@ -32,6 +32,16 @@ export default function AdminSubmissionsClient({ submissions: initialSubmissions
   const [isFeatured, setIsFeatured] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  const vendor = selectedSub?.vendorId;
+  const vendorName = vendor?.name || 'Vendor';
+  const vendorBusinessName = vendor?.vendorDetails?.businessName;
+  const vendorEmail = String(vendor?.email || '').trim();
+  const vendorPhone = String(vendor?.phone || vendor?.vendorDetails?.phone || '').trim();
+  const vendorPhoneUri = vendorPhone.replace(/[^+\d]/g, '');
+  const vendorPhoneDigits = vendorPhone.replace(/\D/g, '');
+  const whatsappNumber = vendorPhoneDigits.length === 10 ? `91${vendorPhoneDigits}` : vendorPhoneDigits;
+  const vendorAddress = String(vendor?.address || vendor?.vendorDetails?.address || '').trim();
+
   const filtered = submissions.filter((sub) => {
     if (filterStatus === 'all') return true;
     return sub.status === filterStatus;
@@ -206,6 +216,29 @@ export default function AdminSubmissionsClient({ submissions: initialSubmissions
                 <span className="text-[10px] text-neutral-400 font-bold uppercase">{selectedSub.brandId?.name}</span>
                 <h4 className="text-sm font-bold text-neutral-900 leading-tight">{selectedSub.brandId?.name} Device listing</h4>
                 <p className="text-xs text-neutral-400 font-semibold">Expected price: <span className="text-neutral-900 font-mono font-bold">₹{selectedSub.expectedPrice}</span></p>
+              </div>
+            </div>
+
+            {/* Vendor contact details */}
+            <div className="space-y-3 rounded-xl border border-neutral-100 bg-white p-4">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-800">Vendor Contact Details</h4>
+              <div className="space-y-2 text-xs text-neutral-700">
+                <p><span className="text-neutral-400">Name: </span><span className="font-semibold">{vendorName}</span></p>
+                {vendorBusinessName && <p><span className="text-neutral-400">Business: </span><span className="font-semibold">{vendorBusinessName}</span></p>}
+                <p>
+                  <span className="text-neutral-400">Phone: </span>
+                  {vendorPhone ? <span className="font-semibold">{vendorPhone}</span> : <span className="text-neutral-400">Not provided</span>}
+                </p>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[10px] font-bold">
+                  {vendorPhoneUri && <a href={`tel:${vendorPhoneUri}`} className="text-blue-600 hover:underline">Call</a>}
+                  {vendorPhoneUri && <a href={`sms:${vendorPhoneUri}`} className="text-blue-600 hover:underline">Message</a>}
+                  {whatsappNumber && <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer" className="text-emerald-700 hover:underline">WhatsApp</a>}
+                </div>
+                <p>
+                  <span className="text-neutral-400">Email: </span>
+                  {vendorEmail ? <a href={`mailto:${vendorEmail}`} className="font-semibold text-blue-600 hover:underline">{vendorEmail}</a> : <span className="text-neutral-400">Not provided</span>}
+                </p>
+                <p><span className="text-neutral-400">Address: </span>{vendorAddress || 'Not provided'}</p>
               </div>
             </div>
 

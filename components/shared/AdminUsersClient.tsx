@@ -57,16 +57,34 @@ export default function AdminUsersClient({ users: initialUsers }: AdminUsersClie
                 <tr>
                   <th className="px-6 py-3 rounded-l-lg">User Name</th>
                   <th className="px-6 py-3">Email Address</th>
+                  <th className="px-6 py-3">Phone</th>
                   <th className="px-6 py-3">Platform Role</th>
                   <th className="px-6 py-3">Business details</th>
                   <th className="px-6 py-3 rounded-r-lg text-right">Verification</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-neutral-50">
-                {users.map((u) => (
+                {users.map((u) => {
+                  const phone = String(u.phone || u.vendorDetails?.phone || '').trim();
+                  const phoneUri = phone.replace(/[^+\d]/g, '');
+                  const digits = phone.replace(/\D/g, '');
+                  const whatsappNumber = digits.length === 10 ? `91${digits}` : digits;
+                  return (
                   <tr key={u._id} className="hover:bg-neutral-50/50">
                     <td className="px-6 py-4 font-bold text-neutral-900">{u.name}</td>
                     <td className="px-6 py-4 font-semibold text-neutral-600">{u.email}</td>
+                    <td className="px-6 py-4">
+                      {phone ? (
+                        <div className="space-y-1.5">
+                          <span className="block font-semibold text-neutral-700">{phone}</span>
+                          <div className="flex flex-wrap gap-x-3 gap-y-1 text-[10px] font-bold">
+                            <a href={`tel:${phoneUri}`} className="text-blue-600 hover:underline" aria-label={`Call ${u.name}`}>Call</a>
+                            <a href={`sms:${phoneUri}`} className="text-blue-600 hover:underline" aria-label={`Message ${u.name}`}>Message</a>
+                            {whatsappNumber && <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noreferrer" className="text-emerald-700 hover:underline" aria-label={`WhatsApp ${u.name}`}>WhatsApp</a>}
+                          </div>
+                        </div>
+                      ) : <span className="text-neutral-400">-</span>}
+                    </td>
                     <td className="px-6 py-4">
                       <span className={cn(
                         "px-2 py-0.5 rounded-lg text-[9px] font-bold border inline-flex items-center gap-1",
@@ -105,7 +123,8 @@ export default function AdminUsersClient({ users: initialUsers }: AdminUsersClie
                       )}
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>
